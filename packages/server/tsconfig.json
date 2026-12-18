@@ -1,6 +1,6 @@
 {
-  "compilerOptions": {
-    "paths": {
+	"compilerOptions": {
+		"paths": {
 			"@src/*": ["./src/*"],
 			"@config/*": ["./src/config/*"],
 			"@constants/*": ["./src/constants/*"],
@@ -8,26 +8,32 @@
 			"@middlewares/*": ["./src/middlewares/*"],
 			"@repositories/*": ["./src/repositories/*"],
 			"@routes/*": ["./src/routes/*"],
-			"@services/*": ["./src/services/*"],
-			"@utils/*": ["./src/utils/*"],
+			"@models/*": ["./src/models/*"],
+			"@chunker/*": ["./src/chunker/*"],
+			"@indexer/*": ["./src/indexer/*"],
+			"@retrieval/*": ["./src/retrieval/*"],
+			"@tools/*": ["./src/tools/*"],
+			"@agent/*": ["./src/agent/*"],
+			"@utils/*": ["./src/utils/*"]
 		},
 		"module": "nodenext",
 		"target": "esnext",
 		"rootDir": "./src",
 		"outDir": "./dist",
 		"types": [],
-    "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
+		"sourceMap": true,
+		"declaration": true,
+		"declarationMap": true,
 
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
+		"noUncheckedIndexedAccess": true,
+		"exactOptionalPropertyTypes": true,
 
-    "strict": true,
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    "noUncheckedSideEffectImports": true,
-    "moduleDetection": "force",
-    "skipLibCheck": true,
-  }
+		"strict": true,
+		"verbatimModuleSyntax": true,
+		"isolatedModules": true,
+		"noUncheckedSideEffectImports": true,
+		"moduleDetection": "force",
+		"skipLibCheck": true
+	},
+	"include": ["src"]
 }

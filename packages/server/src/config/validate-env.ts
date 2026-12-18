@@ -1,26 +1,54 @@
 import { z } from "zod";
 
-const envSchema = z.object({
-	NODE_ENV: z
-		.enum(["development", "testing", "test", "production"])
-		.default("development"),
+const envSchema = z
+	.object({
+		NODE_ENV: z
+			.enum(["development", "testing", "test", "production"])
+			.default("development"),
 
-	PORT: z.coerce.number().positive().default(3000),
+		PORT: z.coerce.number().positive().default(3000),
 
-	CORS_ORIGIN: z.string().min(1).default("http://localhost:5173"),
+		CORS_ORIGIN: z.string().min(1).default("http://localhost:5173"),
 
-	LOG_LEVEL: z
-		.enum(["trace", "debug", "info", "warn", "error", "fatal"])
-		.default("info"),
+		LOG_LEVEL: z
+			.enum(["trace", "debug", "info", "warn", "error", "fatal"])
+			.default("info"),
 
-	DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+		DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
 
-	DATABASE_SERVER_SELECTION_TIMEOUT_MS: z.coerce
-		.number()
-		.int()
-		.positive()
-		.default(5000),
-});
+		DATABASE_SERVER_SELECTION_TIMEOUT_MS: z.coerce
+			.number()
+			.int()
+			.positive()
+			.default(5000),
+
+		REPOS_BASE_DIR: z.string().min(1).default("./data/repos"),
+		ALLOWED_LOCAL_REPO_ROOT: z.string().min(1).optional(),
+
+		INDEX_CONCURRENCY: z.coerce.number().int().positive().default(4),
+		EMBED_BATCH_SIZE: z.coerce.number().int().positive().default(32),
+		MAX_CHUNK_TOKENS: z.coerce.number().int().positive().default(1500),
+
+		AI_PROVIDER: z.enum(["ollama", "openai"]).default("ollama"),
+		OLLAMA_BASE_URL: z.string().url().default("http://localhost:11434"),
+		OLLAMA_CHAT_MODEL: z.string().min(1).default("qwen2.5-coder"),
+		OLLAMA_EMBED_MODEL: z.string().min(1).default("nomic-embed-text"),
+
+		OPENAI_API_KEY: z.string().min(1).optional(),
+		OPENAI_CHAT_MODEL: z.string().min(1).default("gpt-4o-mini"),
+		OPENAI_EMBED_MODEL: z.string().min(1).default("text-embedding-3-small"),
+
+		EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(768),
+	})
+	.superRefine((data, ctx) => {
+		if (data.AI_PROVIDER === "openai" && !data.OPENAI_API_KEY) {
+			ctx.addIssue({
+				code: "custom",
+				path: ["OPENAI_API_KEY"],
+				message: "OPENAI_API_KEY is required when AI_PROVIDER=openai",
+			});
+		}
+	});
 
 export const validateEnv = () => {
 	const normalizedEnv = {

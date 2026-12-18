@@ -21,4 +21,27 @@ export const config = {
 		url: env.DATABASE_URL,
 		serverSelectionTimeoutMs: env.DATABASE_SERVER_SELECTION_TIMEOUT_MS,
 	},
+
+	indexer: {
+		reposBaseDir: env.REPOS_BASE_DIR,
+		allowedLocalRepoRoot: env.ALLOWED_LOCAL_REPO_ROOT,
+		concurrency: env.INDEX_CONCURRENCY,
+		embedBatchSize: env.EMBED_BATCH_SIZE,
+		maxChunkTokens: env.MAX_CHUNK_TOKENS,
+	},
+
+	ai: {
+		provider: env.AI_PROVIDER,
+		embeddingDimensions: env.EMBEDDING_DIMENSIONS,
+		ollama: {
+			baseUrl: env.OLLAMA_BASE_URL,
+			chatModel: env.OLLAMA_CHAT_MODEL,
+			embedModel: env.OLLAMA_EMBED_MODEL,
+		},
+		openai: {
+			apiKey: env.OPENAI_API_KEY,
+			chatModel: env.OPENAI_CHAT_MODEL,
+			embedModel: env.OPENAI_EMBED_MODEL,
+		},
+	},
 } as const;

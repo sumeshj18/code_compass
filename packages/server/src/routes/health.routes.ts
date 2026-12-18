@@ -6,7 +6,7 @@ import { type Request, type Response, Router } from "express";
 
 const healthRouter: Router = Router();
 
-healthRouter.get(API_ROUTES.HEALTH, async (_req: Request, res: Response) => {
+healthRouter.get(API_ROUTES.ROOT, async (_req: Request, res: Response) => {
 	const dbHealthy = await pingDatabase();
 	const statusCode = dbHealthy
 		? HTTP_STATUS.OK

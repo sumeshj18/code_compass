@@ -28,9 +28,10 @@
 	},
 	"dependencies": {
 		"@codecompass/shared": "workspace:*",
-		"@langchain/core": "^1.5.5",
+		"@langchain/core": "^1.5.6",
 		"@langchain/mongodb": "^1.3.1",
 		"@langchain/ollama": "^1.3.2",
+		"@langchain/openai": "^1.9.0",
 		"@langchain/textsplitters": "^1.0.2",
 		"cors": "^2.8.6",
 		"dotenv": "^18.0.10",

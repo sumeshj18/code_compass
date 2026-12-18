@@ -1,5 +1,7 @@
 FROM node:24-alpine
 
+RUN apk add --no-cache git
+
 WORKDIR /app
 
 RUN npm install -g pnpm@12.3.4

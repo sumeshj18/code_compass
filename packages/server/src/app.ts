@@ -5,7 +5,7 @@ import {
 	notFoundHandler,
 } from "@middlewares/error.middleware.js";
 import { requestLogger } from "@middlewares/request-logger.middleware.js";
-import { healthRouter } from "@routes/health.routes.js";
+import { apiRouter } from "@routes/index.js";
 import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
@@ -17,7 +17,7 @@ app.use(cors({ origin: config.server.corsOrigins, credentials: true }));
 app.use(requestLogger);
 app.use(express.json({ limit: "1mb" }));
 
-app.use(API_ROUTES.BASE, healthRouter);
+app.use(API_ROUTES.BASE, apiRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
