@@ -1,6 +1,7 @@
 import { connectDatabase, disconnectDatabase } from "@config/database.js";
 import { config } from "@config/env.js";
 import { logger } from "@config/logger.js";
+import { ensureDatabaseIndexes } from "@models/indexes.js";
 import app from "./app.js";
 
 let server: ReturnType<typeof app.listen> | null = null;
@@ -8,6 +9,7 @@ let isShuttingDown = false;
 
 async function startServer(): Promise<void> {
 	await connectDatabase();
+	await ensureDatabaseIndexes();
 
 	server = app.listen(config.server.port, () => {
 		logger.info(`Server is running on port ${config.server.port}`);

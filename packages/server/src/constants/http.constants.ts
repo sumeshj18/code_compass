@@ -44,6 +44,8 @@ export const ERROR_MESSAGES = {
 	INTERNAL_SERVER_ERROR: "Internal server error",
 	ROUTE_NOT_FOUND: (method: string, path: string) =>
 		`Route ${method} ${path} not found`,
+	REPO_ALREADY_INDEXED: (source: string) =>
+		`Repository is already indexed: ${source}`,
 } as const;
 
 export const REQUEST_LOG_MESSAGES = {
