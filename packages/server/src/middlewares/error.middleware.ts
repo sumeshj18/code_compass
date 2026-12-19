@@ -1,5 +1,4 @@
 import type { ApiErrorResponse } from "@codecompass/shared";
-import { config } from "@config/env.js";
 import { logger } from "@config/logger.js";
 import {
 	ERROR_CODES,
@@ -62,6 +61,14 @@ function getHttpStatusFromError(err: unknown): number | null {
 
 function normalizeError(err: unknown): NormalizedError {
 	if (err instanceof AppError) {
+		if (!err.isOperational) {
+			return {
+				statusCode: err.statusCode,
+				code: ERROR_CODES.INTERNAL_SERVER_ERROR,
+				message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+			};
+		}
+
 		return {
 			statusCode: err.statusCode,
 			code: err.code,
@@ -96,19 +103,14 @@ function normalizeError(err: unknown): NormalizedError {
 		return {
 			statusCode: httpStatus,
 			code: ERROR_CODES.REQUEST_ERROR,
-			message: err instanceof Error ? err.message : ERROR_MESSAGES.BAD_REQUEST,
+			message: ERROR_MESSAGES.BAD_REQUEST,
 		};
 	}
 
-	const isProd = config.server.nodeEnv === "production";
 	return {
 		statusCode: HTTP_STATUS.INTERNAL_SERVER_ERROR,
 		code: ERROR_CODES.INTERNAL_SERVER_ERROR,
-		message: isProd
-			? ERROR_MESSAGES.INTERNAL_SERVER_ERROR
-			: err instanceof Error
-				? err.message
-				: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
+		message: ERROR_MESSAGES.INTERNAL_SERVER_ERROR,
 	};
 }
 
@@ -154,7 +156,7 @@ export const errorHandler: ErrorRequestHandler = (
 				path: req.originalUrl,
 				statusCode: normalized.statusCode,
 			},
-			normalized.message,
+			err instanceof Error ? err.message : normalized.message,
 		);
 	} else {
 		reqLogger.warn(

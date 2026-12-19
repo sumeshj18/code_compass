@@ -5,4 +5,5 @@ export const API_ROUTES = {
 	JOBS: "/jobs",
 	ROOT: "/",
 	BY_ID: "/:id",
+	SYNC: "/:id/sync",
 } as const;
