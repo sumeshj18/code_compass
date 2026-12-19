@@ -4,6 +4,7 @@ import {
 	createRepo,
 	deleteRepo,
 	listRepos,
+	syncRepo,
 } from "@controllers/repos.controller.js";
 import { validateRequest } from "@middlewares/validate.middleware.js";
 import { Router } from "express";
@@ -16,6 +17,7 @@ reposRouter.post(
 	createRepo,
 );
 reposRouter.get(API_ROUTES.ROOT, listRepos);
+reposRouter.post(API_ROUTES.SYNC, syncRepo);
 reposRouter.delete(API_ROUTES.BY_ID, deleteRepo);
 
 export { reposRouter };

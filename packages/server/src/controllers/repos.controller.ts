@@ -8,6 +8,7 @@ import {
 	deleteIndexedRepository,
 	enqueueIndexingJob,
 } from "@indexer/indexing.job.js";
+import { syncIndexedRepository } from "@indexer/sync.service.js";
 import {
 	repoRepository,
 	toRepoSummary,
@@ -26,6 +27,12 @@ export async function listRepos(_req: Request, res: Response): Promise<void> {
 		repos: docs.map(toRepoSummary),
 	};
 	res.status(HTTP_STATUS.OK).json(payload);
+}
+
+export async function syncRepo(req: Request, res: Response): Promise<void> {
+	const id = typeof req.params.id === "string" ? req.params.id : "";
+	const result = await syncIndexedRepository(id);
+	res.status(HTTP_STATUS.OK).json(result);
 }
 
 export async function deleteRepo(req: Request, res: Response): Promise<void> {
