@@ -1,0 +1,17 @@
+repo: ./sample-repo
+
+questions:
+  - q: Where is request payload validation handled?
+    expectFiles: [src/validator.ts]
+    expectSymbols: [validateUserPayload, UserPayload]
+    expectedAnswer: Request payloads are validated by validateUserPayload in src/validator.ts, which checks that email contains '@' and age is an integer >= 18.
+
+  - q: How does the retry logic work when an async operation fails?
+    expectFiles: [src/retry.ts]
+    expectSymbols: [withRetry]
+    expectedAnswer: withRetry in src/retry.ts retries up to maxAttempts (default 3) using exponential backoff (baseDelayMs * 2^(attempt - 1)) and rethrows the last error.
+
+  - q: How does the service match an incoming HTTP request to a route?
+    expectFiles: [src/router.ts]
+    expectSymbols: [matchRoute, Route]
+    expectedAnswer: matchRoute in src/router.ts searches the routes array for an exact match on both method and path and returns the matching Route or undefined.

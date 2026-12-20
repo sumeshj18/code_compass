@@ -13,7 +13,7 @@ import { config } from "./env.js";
  * Switch providers via `AI_PROVIDER` (`ollama` | `openai` | `gemini`).
  */
 export function createEmbeddings(): Embeddings {
-	if (config.ai.provider === "ollama") {
+	if (config.ai.embedProvider === "ollama") {
 		return new OllamaEmbeddings({
 			baseUrl: config.ai.ollama.baseUrl,
 			model: config.ai.ollama.embedModel,
@@ -21,7 +21,7 @@ export function createEmbeddings(): Embeddings {
 		});
 	}
 
-	if (config.ai.provider === "gemini") {
+	if (config.ai.embedProvider === "gemini") {
 		return new GoogleGenerativeAIEmbeddings({
 			apiKey: config.ai.gemini.apiKey ?? "",
 			model: config.ai.gemini.embedModel,
@@ -33,6 +33,9 @@ export function createEmbeddings(): Embeddings {
 		apiKey: config.ai.openai.apiKey,
 		model: config.ai.openai.embedModel,
 		dimensions: config.ai.embeddingDimensions,
+		...(config.ai.openai.baseUrl
+			? { configuration: { baseURL: config.ai.openai.baseUrl } }
+			: {}),
 	});
 }
 
@@ -41,7 +44,7 @@ export function createEmbeddings(): Embeddings {
  * Switch providers via `AI_PROVIDER` (`ollama` | `openai` | `gemini`).
  */
 export function createChatModel(): BaseChatModel {
-	if (config.ai.provider === "ollama") {
+	if (config.ai.chatProvider === "ollama") {
 		return new ChatOllama({
 			baseUrl: config.ai.ollama.baseUrl,
 			model: config.ai.ollama.chatModel,
@@ -49,7 +52,7 @@ export function createChatModel(): BaseChatModel {
 		});
 	}
 
-	if (config.ai.provider === "gemini") {
+	if (config.ai.chatProvider === "gemini") {
 		return new ChatGoogleGenerativeAI({
 			apiKey: config.ai.gemini.apiKey ?? "",
 			model: config.ai.gemini.chatModel,
@@ -61,5 +64,8 @@ export function createChatModel(): BaseChatModel {
 		apiKey: config.ai.openai.apiKey,
 		model: config.ai.openai.chatModel,
 		temperature: 0,
+		...(config.ai.openai.baseUrl
+			? { configuration: { baseURL: config.ai.openai.baseUrl } }
+			: {}),
 	});
 }

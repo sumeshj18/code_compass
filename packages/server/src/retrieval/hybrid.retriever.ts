@@ -25,11 +25,14 @@ function matchesFileGlob(file: string, fileGlob?: string): boolean {
 	return globToRegex(fileGlob).test(file);
 }
 
+export type RetrievalMode = "hybrid" | "vector";
+
 export class HybridRetriever implements Retriever {
 	constructor(
 		private readonly vectorStore: VectorStore,
 		private readonly chatModel?: BaseChatModel,
 		private readonly enableRerank: boolean = config.agent.enableLlmRerank,
+		private readonly mode: RetrievalMode = "hybrid",
 	) {}
 
 	async retrieve(
@@ -39,6 +42,28 @@ export class HybridRetriever implements Retriever {
 		signal?: AbortSignal,
 	): Promise<ScoredChunk[]> {
 		const candidateK = Math.max(k * 4, 20);
+
+		if (this.mode === "vector") {
+			const vectorHits = await this.vectorStore.search(
+				query,
+				candidateK,
+				filter,
+				signal,
+			);
+			const filtered = vectorHits.filter((chunk) =>
+				matchesFileGlob(chunk.file, filter?.fileGlob),
+			);
+			if (this.enableRerank && this.chatModel && filtered.length > k) {
+				return rerankChunksWithLlm(
+					this.chatModel,
+					query,
+					filtered.slice(0, 20),
+					k,
+					signal,
+				);
+			}
+			return filtered.slice(0, k);
+		}
 
 		const [vectorResult, keywordResult] = await Promise.allSettled([
 			this.vectorStore.search(query, candidateK, filter, signal),

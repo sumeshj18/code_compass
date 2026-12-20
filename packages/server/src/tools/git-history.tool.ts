@@ -18,7 +18,7 @@ const gitHistoryInputSchema = z.object({
 		.min(1)
 		.optional()
 		.describe("Optional symbol/string to search commit diffs for (-S)"),
-	limit: z.number().int().min(1).max(20).optional().default(10),
+	limit: z.number().int().min(1).max(20).optional(),
 });
 
 export type GitHistoryInput = z.infer<typeof gitHistoryInputSchema>;
@@ -35,7 +35,7 @@ export function createGitHistoryTool(): Tool<GitHistoryInput> {
 		): Promise<ToolExecutionResult> {
 			const args = [
 				"log",
-				`-n${input.limit}`,
+				`-n${input.limit ?? 10}`,
 				"--pretty=format:%h | %an | %ad | %s",
 				"--date=short",
 			];

@@ -32,6 +32,8 @@ export const config = {
 
 	ai: {
 		provider: env.AI_PROVIDER,
+		chatProvider: env.CHAT_PROVIDER ?? env.AI_PROVIDER,
+		embedProvider: env.EMBED_PROVIDER ?? env.AI_PROVIDER,
 		embeddingDimensions: env.EMBEDDING_DIMENSIONS,
 		ollama: {
 			baseUrl: env.OLLAMA_BASE_URL,
@@ -40,6 +42,7 @@ export const config = {
 		},
 		openai: {
 			apiKey: env.OPENAI_API_KEY,
+			baseUrl: env.OPENAI_BASE_URL,
 			chatModel: env.OPENAI_CHAT_MODEL,
 			embedModel: env.OPENAI_EMBED_MODEL,
 		},

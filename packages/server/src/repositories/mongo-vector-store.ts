@@ -6,6 +6,9 @@ import { type ChunkDocument, chunksCollection } from "@models/chunk.model.js";
 import pLimit from "p-limit";
 import type { VectorStore } from "./vector-store.interface.js";
 
+// Keep embedding inputs safely under local models' context limits (e.g. nomic-embed-text 2048 tokens)
+const MAX_EMBED_CHARS = 5000;
+
 export interface ScoredChunkDocument extends ChunkDocument {
 	score: number;
 }
@@ -46,8 +49,8 @@ export class MongoVectorStore implements VectorStore {
 						throw signal.reason ?? new Error("Indexing aborted");
 					}
 
-					const texts = batch.map(
-						(chunk) => chunk.embeddingContent ?? chunk.content,
+					const texts = batch.map((chunk) =>
+						(chunk.embeddingContent ?? chunk.content).slice(0, MAX_EMBED_CHARS),
 					);
 					const vectors = await this.embeddings.embedDocuments(texts);
 
