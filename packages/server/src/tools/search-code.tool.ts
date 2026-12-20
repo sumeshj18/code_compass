@@ -12,9 +12,11 @@ import type {
 	ToolExecutionResult,
 } from "./tool.interface.js";
 
+const MAX_CHUNK_OUTPUT_CHARS = 1600;
+
 const searchCodeInputSchema = z.object({
 	query: z.string().min(1).describe("Natural language or keyword search query"),
-	k: z.number().int().min(1).max(20).optional().default(5),
+	k: z.number().int().min(1).max(20).optional(),
 	fileGlob: z
 		.string()
 		.min(1)
@@ -53,7 +55,7 @@ export function createSearchCodeTool(
 
 			const chunks = await retriever.retrieve(
 				input.query,
-				input.k,
+				input.k ?? 5,
 				filter,
 				ctx.signal,
 			);
@@ -73,10 +75,13 @@ export function createSearchCodeTool(
 			}));
 
 			const output = chunks
-				.map(
-					(chunk, i) =>
-						`[${i + 1}] [${chunk.file}:L${chunk.startLine}-L${chunk.endLine}] (${chunk.kind} ${chunk.symbol}${chunk.parent ? ` in ${chunk.parent}` : ""}, score=${chunk.score.toFixed(4)})\n${chunk.content}`,
-				)
+				.map((chunk, i) => {
+					const body =
+						chunk.content.length > MAX_CHUNK_OUTPUT_CHARS
+							? `${chunk.content.slice(0, MAX_CHUNK_OUTPUT_CHARS)}\n// ... (truncated; use read_file for exact lines)`
+							: chunk.content;
+					return `[${i + 1}] [${chunk.file}:L${chunk.startLine}-L${chunk.endLine}] (${chunk.kind} ${chunk.symbol}${chunk.parent ? ` in ${chunk.parent}` : ""}, score=${chunk.score.toFixed(4)})\n${body}`;
+				})
 				.join("\n\n---\n\n");
 
 			return {

@@ -30,11 +30,14 @@ const envSchema = z
 		MAX_CHUNK_TOKENS: z.coerce.number().int().positive().default(1500),
 
 		AI_PROVIDER: z.enum(["ollama", "openai", "gemini"]).default("ollama"),
+		CHAT_PROVIDER: z.enum(["ollama", "openai", "gemini"]).optional(),
+		EMBED_PROVIDER: z.enum(["ollama", "openai", "gemini"]).optional(),
 		OLLAMA_BASE_URL: z.string().url().default("http://localhost:11434"),
 		OLLAMA_CHAT_MODEL: z.string().min(1).default("qwen2.5-coder"),
 		OLLAMA_EMBED_MODEL: z.string().min(1).default("nomic-embed-text"),
 
 		OPENAI_API_KEY: z.string().min(1).optional(),
+		OPENAI_BASE_URL: z.string().url().optional(),
 		OPENAI_CHAT_MODEL: z.string().min(1).default("gpt-4o-mini"),
 		OPENAI_EMBED_MODEL: z.string().min(1).default("text-embedding-3-small"),
 
@@ -55,19 +58,26 @@ const envSchema = z
 		ASK_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
 	})
 	.superRefine((data, ctx) => {
-		if (data.AI_PROVIDER === "openai" && !data.OPENAI_API_KEY) {
+		const chatProvider = data.CHAT_PROVIDER ?? data.AI_PROVIDER;
+		const embedProvider = data.EMBED_PROVIDER ?? data.AI_PROVIDER;
+		const usesOpenAi = chatProvider === "openai" || embedProvider === "openai";
+		const usesGemini = chatProvider === "gemini" || embedProvider === "gemini";
+
+		if (usesOpenAi && !data.OPENAI_API_KEY) {
 			ctx.addIssue({
 				code: "custom",
 				path: ["OPENAI_API_KEY"],
-				message: "OPENAI_API_KEY is required when AI_PROVIDER=openai",
+				message:
+					"OPENAI_API_KEY is required when openai is selected as a provider",
 			});
 		}
 
-		if (data.AI_PROVIDER === "gemini" && !data.GEMINI_API_KEY) {
+		if (usesGemini && !data.GEMINI_API_KEY) {
 			ctx.addIssue({
 				code: "custom",
 				path: ["GEMINI_API_KEY"],
-				message: "GEMINI_API_KEY is required when AI_PROVIDER=gemini",
+				message:
+					"GEMINI_API_KEY is required when gemini is selected as a provider",
 			});
 		}
 	});

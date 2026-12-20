@@ -8,11 +8,11 @@ import type {
 	ToolExecutionResult,
 } from "./tool.interface.js";
 
-const MAX_READ_LINES = 250;
+const MAX_READ_LINES = 150;
 
 const readFileInputSchema = z.object({
 	file: z.string().min(1).describe("Repository-relative file path"),
-	startLine: z.number().int().min(1).default(1),
+	startLine: z.number().int().min(1).optional(),
 	endLine: z.number().int().min(1).optional(),
 });
 
@@ -55,7 +55,7 @@ export function createReadFileTool(): Tool<ReadFileInput> {
 			}
 
 			const lines = content.split(/\r?\n/);
-			const startLine = Math.min(input.startLine, lines.length);
+			const startLine = Math.min(input.startLine ?? 1, lines.length);
 			const requestedEnd =
 				input.endLine ?? Math.min(startLine + 80, lines.length);
 			const endLine = Math.min(

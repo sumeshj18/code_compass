@@ -7,6 +7,8 @@
 		"build": "pnpm -r build",
 		"build:shared": "pnpm --filter @codecompass/shared build",
 		"build:server": "pnpm --filter @codecompass/server build",
-		"dev:server": "pnpm --filter @codecompass/server dev"
+		"dev:server": "pnpm --filter @codecompass/server dev",
+		"eval": "pnpm --filter @codecompass/server eval",
+		"test": "pnpm --filter @codecompass/server test"
 	}
 }

@@ -1,0 +1,83 @@
+repo: https://github.com/colinhacks/zod.git
+ref: v3.24.1
+
+questions:
+  - q: How does Zod define the base ZodType class and its parse/safeParse methods?
+    expectFiles: [src/types.ts]
+    expectSymbols: [ZodType, parse, safeParse]
+
+  - q: Where is the ZodError class defined and how does it format error issues?
+    expectFiles: [src/ZodError.ts]
+    expectSymbols: [ZodError, format, flatten]
+
+  - q: How does Zod construct and merge parse issues into a ParseContext?
+    expectFiles: [src/helpers/parseUtil.ts]
+    expectSymbols: [addIssueToContext, makeIssue, ParseStatus]
+
+  - q: Where are default English validation error messages generated?
+    expectFiles: [src/locales/en.ts]
+    expectSymbols: [errorMap]
+
+  - q: How does Zod allow setting and retrieving a global custom error map?
+    expectFiles: [src/errors.ts]
+    expectSymbols: [setErrorMap, getErrorMap, defaultErrorMap]
+
+  - q: How does ZodString validate strings including regex, email, and uuid checks?
+    expectFiles: [src/types.ts]
+    expectSymbols: [ZodString]
+
+  - q: How does ZodNumber implement numeric checks like min, max, int, and finite?
+    expectFiles: [src/types.ts]
+    expectSymbols: [ZodNumber]
+
+  - q: How does ZodObject parse object shapes and handle unknown keys (strict, strip, passthrough)?
+    expectFiles: [src/types.ts]
+    expectSymbols: [ZodObject]
+
+  - q: How does ZodArray validate array elements and enforce min/max length?
+    expectFiles: [src/types.ts]
+    expectSymbols: [ZodArray]
+
+  - q: How does ZodUnion try parsing multiple option schemas and collect errors?
+    expectFiles: [src/types.ts]
+    expectSymbols: [ZodUnion]
+
+  - q: How does ZodDiscriminatedUnion look up the matching branch schema using a discriminator key?
+    expectFiles: [src/types.ts]
+    expectSymbols: [ZodDiscriminatedUnion]
+
+  - q: How does ZodEffects implement refine, superRefine, and transform?
+    expectFiles: [src/types.ts]
+    expectSymbols: [ZodEffects]
+
+  - q: How does Zod resolve asynchronous parsing with parseAsync and safeParseAsync?
+    expectFiles: [src/types.ts, src/helpers/parseUtil.ts]
+    expectSymbols: [parseAsync, safeParseAsync]
+
+  - q: Where is the INVALID sentinel value defined and how does isValid/isDirty/isAborted work?
+    expectFiles: [src/helpers/parseUtil.ts]
+    expectSymbols: [INVALID, isValid, isDirty, isAborted]
+
+  - q: Where does Zod define shared helper utilities like objectUtil, joinValues, and getParsedType?
+    expectFiles: [src/helpers/util.ts]
+    expectSymbols: [objectUtil, joinValues, getParsedType]
+
+  - q: How does Zod normalize optional string or object errorMap parameter inputs?
+    expectFiles: [src/helpers/errorUtil.ts]
+    expectSymbols: [errToObj, toString]
+
+  - q: How does Zod enumerate TypeScript enum values for ZodNativeEnum?
+    expectFiles: [src/helpers/util.ts]
+    expectSymbols: [getValidEnumValues]
+
+  - q: Where are the main public symbols and types re-exported from the zod package?
+    expectFiles: [src/index.ts, src/external.ts]
+    expectSymbols: [z]
+
+  - q: How does ZodEnum store and validate a fixed list of string literal values?
+    expectFiles: [src/types.ts]
+    expectSymbols: [ZodEnum]
+
+  - q: How does ZodRecord validate dynamic key-value dictionary objects?
+    expectFiles: [src/types.ts]
+    expectSymbols: [ZodRecord]

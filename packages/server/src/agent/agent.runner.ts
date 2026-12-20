@@ -16,7 +16,10 @@ import {
 import { tool as createLangChainTool } from "@langchain/core/tools";
 import { MongoVectorStore } from "@repositories/mongo-vector-store.js";
 import { repoRepository } from "@repositories/repo.repository.js";
-import { HybridRetriever } from "@retrieval/hybrid.retriever.js";
+import {
+	HybridRetriever,
+	type RetrievalMode,
+} from "@retrieval/hybrid.retriever.js";
 import { createFindReferencesTool } from "@tools/find-references.tool.js";
 import { createGetSymbolTool } from "@tools/get-symbol.tool.js";
 import { createGitHistoryTool } from "@tools/git-history.tool.js";
@@ -34,6 +37,8 @@ export interface RunAgentInput {
 	question: string;
 	signal?: AbortSignal;
 	onEvent?: (event: AskStreamEvent) => void;
+	retrievalMode?: RetrievalMode;
+	enableRerank?: boolean;
 }
 
 function messageContentToText(content: unknown): string {
@@ -100,7 +105,8 @@ export async function runAgentQuestion(
 	const retriever = new HybridRetriever(
 		vectorStore,
 		chatModel,
-		config.agent.enableLlmRerank,
+		input.enableRerank ?? config.agent.enableLlmRerank,
+		input.retrievalMode ?? "hybrid",
 	);
 
 	const domainTools: Tool<never>[] = [
