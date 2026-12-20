@@ -29,7 +29,7 @@ const envSchema = z
 		EMBED_BATCH_SIZE: z.coerce.number().int().positive().default(32),
 		MAX_CHUNK_TOKENS: z.coerce.number().int().positive().default(1500),
 
-		AI_PROVIDER: z.enum(["ollama", "openai"]).default("ollama"),
+		AI_PROVIDER: z.enum(["ollama", "openai", "gemini"]).default("ollama"),
 		OLLAMA_BASE_URL: z.string().url().default("http://localhost:11434"),
 		OLLAMA_CHAT_MODEL: z.string().min(1).default("qwen2.5-coder"),
 		OLLAMA_EMBED_MODEL: z.string().min(1).default("nomic-embed-text"),
@@ -38,7 +38,21 @@ const envSchema = z
 		OPENAI_CHAT_MODEL: z.string().min(1).default("gpt-4o-mini"),
 		OPENAI_EMBED_MODEL: z.string().min(1).default("text-embedding-3-small"),
 
+		GEMINI_API_KEY: z.string().min(1).optional(),
+		GEMINI_CHAT_MODEL: z.string().min(1).default("gemini-3.5-flash-lite"),
+		GEMINI_EMBED_MODEL: z.string().min(1).default("gemini-embedding-001"),
+
 		EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(768),
+
+		AGENT_MAX_ITERATIONS: z.coerce.number().int().positive().default(6),
+		AGENT_TIMEOUT_MS: z.coerce.number().int().positive().default(60000),
+		ENABLE_LLM_RERANK: z
+			.enum(["true", "false"])
+			.default("false")
+			.transform((val) => val === "true"),
+
+		ASK_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60000),
+		ASK_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
 	})
 	.superRefine((data, ctx) => {
 		if (data.AI_PROVIDER === "openai" && !data.OPENAI_API_KEY) {
@@ -46,6 +60,14 @@ const envSchema = z
 				code: "custom",
 				path: ["OPENAI_API_KEY"],
 				message: "OPENAI_API_KEY is required when AI_PROVIDER=openai",
+			});
+		}
+
+		if (data.AI_PROVIDER === "gemini" && !data.GEMINI_API_KEY) {
+			ctx.addIssue({
+				code: "custom",
+				path: ["GEMINI_API_KEY"],
+				message: "GEMINI_API_KEY is required when AI_PROVIDER=gemini",
 			});
 		}
 	});
