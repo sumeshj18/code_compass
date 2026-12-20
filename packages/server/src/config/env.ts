@@ -43,5 +43,21 @@ export const config = {
 			chatModel: env.OPENAI_CHAT_MODEL,
 			embedModel: env.OPENAI_EMBED_MODEL,
 		},
+		gemini: {
+			apiKey: env.GEMINI_API_KEY,
+			chatModel: env.GEMINI_CHAT_MODEL,
+			embedModel: env.GEMINI_EMBED_MODEL,
+		},
+	},
+
+	agent: {
+		maxIterations: env.AGENT_MAX_ITERATIONS,
+		timeoutMs: env.AGENT_TIMEOUT_MS,
+		enableLlmRerank: env.ENABLE_LLM_RERANK,
+	},
+
+	rateLimit: {
+		askWindowMs: env.ASK_RATE_LIMIT_WINDOW_MS,
+		askMax: env.ASK_RATE_LIMIT_MAX,
 	},
 } as const;

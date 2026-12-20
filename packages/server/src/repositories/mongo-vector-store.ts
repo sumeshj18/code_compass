@@ -1,9 +1,23 @@
 import type { Chunk, ChunkFilter, ScoredChunk } from "@codecompass/shared";
 import { config } from "@config/env.js";
+import { SEARCH_INDEXES } from "@constants/db.constants.js";
 import type { Embeddings } from "@langchain/core/embeddings";
 import { type ChunkDocument, chunksCollection } from "@models/chunk.model.js";
 import pLimit from "p-limit";
 import type { VectorStore } from "./vector-store.interface.js";
+
+export interface ScoredChunkDocument extends ChunkDocument {
+	score: number;
+}
+
+export function toScoredChunk(doc: ScoredChunkDocument): ScoredChunk {
+	const { _id, embedding: _embedding, ...rest } = doc;
+	return {
+		...rest,
+		...(_id ? { id: _id.toHexString() } : {}),
+		score: doc.score,
+	};
+}
 
 export class MongoVectorStore implements VectorStore {
 	constructor(
@@ -63,14 +77,59 @@ export class MongoVectorStore implements VectorStore {
 	}
 
 	async search(
-		_query: string,
-		_k: number,
-		_filter?: ChunkFilter,
-		_signal?: AbortSignal,
+		query: string,
+		k: number,
+		filter?: ChunkFilter,
+		signal?: AbortSignal,
 	): Promise<ScoredChunk[]> {
-		throw new Error(
-			"Vector search is not implemented yet. Implement hybrid retrieval in the retrieval phase.",
-		);
+		if (signal?.aborted) {
+			throw signal.reason ?? new Error("Search aborted");
+		}
+
+		const queryVector = await this.embeddings.embedQuery(query);
+		if (signal?.aborted) {
+			throw signal.reason ?? new Error("Search aborted");
+		}
+
+		const mongoFilter: Record<string, unknown> = {};
+		if (filter?.repoId) {
+			mongoFilter.repoId = filter.repoId;
+		}
+		if (filter?.kind) {
+			mongoFilter.kind = filter.kind;
+		}
+		if (filter?.module) {
+			mongoFilter.module = filter.module;
+		}
+
+		const numCandidates = Math.max(k * 10, 50);
+		const docs = await chunksCollection()
+			.aggregate<ScoredChunkDocument>(
+				[
+					{
+						$vectorSearch: {
+							index: SEARCH_INDEXES.CHUNKS_VECTOR,
+							path: "embedding",
+							queryVector,
+							numCandidates,
+							limit: k,
+							...(Object.keys(mongoFilter).length > 0
+								? { filter: mongoFilter }
+								: {}),
+						},
+					},
+					{
+						$project: {
+							embedding: 0,
+							score: { $meta: "vectorSearchScore" },
+						},
+					},
+				],
+				signal ? { signal } : undefined,
+			)
+			.toArray();
+
+		return docs.map(toScoredChunk);
 	}
 
 	async deleteByRepo(repoId: string): Promise<void> {

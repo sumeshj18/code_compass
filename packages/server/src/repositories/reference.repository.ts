@@ -12,6 +12,13 @@ export const referenceRepository = {
 		await referencesCollection().insertMany(references);
 	},
 
+	async findBySymbol(
+		repoId: string,
+		symbol: string,
+	): Promise<ReferenceDocument[]> {
+		return referencesCollection().find({ repoId, symbol }).limit(50).toArray();
+	},
+
 	async deleteByRepo(
 		repoId: string,
 		options?: { session?: ClientSession },

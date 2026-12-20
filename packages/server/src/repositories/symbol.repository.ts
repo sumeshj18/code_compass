@@ -12,6 +12,10 @@ export const symbolRepository = {
 		await symbolsCollection().insertMany(symbols);
 	},
 
+	async findByName(repoId: string, name: string): Promise<SymbolDocument[]> {
+		return symbolsCollection().find({ repoId, name }).limit(20).toArray();
+	},
+
 	async deleteByRepo(
 		repoId: string,
 		options?: { session?: ClientSession },

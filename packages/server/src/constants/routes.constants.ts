@@ -3,6 +3,7 @@ export const API_ROUTES = {
 	HEALTH: "/health",
 	REPOS: "/repos",
 	JOBS: "/jobs",
+	ASK: "/ask",
 	ROOT: "/",
 	BY_ID: "/:id",
 	SYNC: "/:id/sync",

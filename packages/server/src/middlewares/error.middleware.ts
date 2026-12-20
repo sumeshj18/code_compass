@@ -161,12 +161,15 @@ export const errorHandler: ErrorRequestHandler = (
 	} else {
 		reqLogger.warn(
 			{
+				...(normalized.code === ERROR_CODES.REQUEST_ERROR ? { err } : {}),
 				code: normalized.code,
 				method: req.method,
 				path: req.originalUrl,
 				statusCode: normalized.statusCode,
 			},
-			normalized.message,
+			normalized.code === ERROR_CODES.REQUEST_ERROR && err instanceof Error
+				? err.message
+				: normalized.message,
 		);
 	}
 
