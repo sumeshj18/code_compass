@@ -24,7 +24,7 @@ export async function askQuestion(req: Request, res: Response): Promise<void> {
 			abortController.abort(new Error("Client disconnected"));
 		}
 	};
-	req.on("close", onClose);
+	res.on("close", onClose);
 
 	try {
 		if (input.stream) {
@@ -32,7 +32,9 @@ export async function askQuestion(req: Request, res: Response): Promise<void> {
 			res.setHeader("Content-Type", "text/event-stream");
 			res.setHeader("Cache-Control", "no-cache");
 			res.setHeader("Connection", "keep-alive");
+			res.setHeader("X-Accel-Buffering", "no");
 			res.flushHeaders();
+			res.write(": connected\n\n");
 
 			try {
 				await askRepositoryQuestion({
@@ -69,6 +71,6 @@ export async function askQuestion(req: Request, res: Response): Promise<void> {
 		res.status(HTTP_STATUS.OK).json(response);
 	} finally {
 		clearTimeout(timeout);
-		req.off("close", onClose);
+		res.off("close", onClose);
 	}
 }

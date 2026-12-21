@@ -20,6 +20,25 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  client:
+    build:
+      context: .
+      dockerfile: packages/client/Dockerfile
+    container_name: code_compass_client
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_PROXY_TARGET: http://server:3000
+    volumes:
+      - ./packages/client:/app/packages/client
+      - ./packages/shared:/app/packages/shared
+      - /app/node_modules
+      - /app/packages/client/node_modules
+      - /app/packages/shared/node_modules
+    depends_on:
+      - server
+    restart: unless-stopped
+
   db:
     image: mongodb/mongodb-atlas-local:latest
     container_name: code_compass_db

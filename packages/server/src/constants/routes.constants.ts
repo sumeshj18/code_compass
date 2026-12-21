@@ -7,4 +7,5 @@ export const API_ROUTES = {
 	ROOT: "/",
 	BY_ID: "/:id",
 	SYNC: "/:id/sync",
+	FILE: "/:id/file",
 } as const;

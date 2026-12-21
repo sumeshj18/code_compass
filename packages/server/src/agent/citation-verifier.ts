@@ -68,7 +68,7 @@ export function verifyCitations(
 	);
 
 	return {
-		answer: sanitizedAnswer.replace(/\s{2,}/g, " ").trim(),
+		answer: sanitizedAnswer.replace(/[ \t]{2,}/g, " ").trim(),
 		citations,
 	};
 }
