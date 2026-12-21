@@ -21,19 +21,17 @@ Index any Git repository (URL or local path) using AST-aware chunking, search it
 
 ## Screenshots
 
-> Add your screenshots to `docs/screenshots/` and uncomment the image paths below (or replace them with your filenames).
-
 ### Repositories Page
-<!-- ![Repositories Page](docs/screenshots/repositories.png) -->
-*Placeholder: Add a repository, watch live indexing progress, trigger sync, or delete.*
+![Repositories Page](docs/screenshots/repositories.png)
+*Add a repository, watch live indexing progress, trigger sync, or delete.*
 
 ### Chat & Tool Trace Panel
-<!-- ![Chat and Tool Trace](docs/screenshots/chat-tool-trace.png) -->
-*Placeholder: Streaming answer with verified citation chips and live tool-call trace.*
+![Chat and Tool Trace](docs/screenshots/chat-tool-trace.png)
+*Streaming answer with verified citation chips and live tool-call trace.*
 
 ### Code Viewer (Clickable Citations)
-<!-- ![Code Viewer](docs/screenshots/code-viewer.png) -->
-*Placeholder: Clicking a citation opens the file at the exact highlighted line range.*
+![Code Viewer](docs/screenshots/code-viewer.png)
+*Clicking a citation opens the file at the exact highlighted line range.*
 
 ---
 
