@@ -83,3 +83,20 @@ export const jobResponseSchema = z.object({
 	updatedAt: z.string(),
 });
 export type JobResponse = z.infer<typeof jobResponseSchema>;
+
+export const repoFileQuerySchema = z.object({
+	path: z.string().trim().min(1),
+	startLine: z.coerce.number().int().min(1).optional(),
+	endLine: z.coerce.number().int().min(1).optional(),
+});
+export type RepoFileQuery = z.infer<typeof repoFileQuerySchema>;
+
+export const repoFileResponseSchema = z.object({
+	repoId: z.string(),
+	file: z.string(),
+	totalLines: z.number().int().nonnegative(),
+	startLine: z.number().int().min(1),
+	endLine: z.number().int().min(1),
+	content: z.string(),
+});
+export type RepoFileResponse = z.infer<typeof repoFileResponseSchema>;
